@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paimon</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="titlebar">
+      <div class="brand">
+        <img src="../../assets/icon.png" alt="Paimon" />
+        <span>Paimon</span>
+      </div>
+      <div class="title-actions">
+        <button id="shieldBtn" class="btn btn-safe" title="Ẩn khỏi chia sẻ màn hình / OBS">Ẩn Share</button>
+        <button id="settingsBtn" class="btn btn-icon" title="Cài đặt">⚙</button>
+        <button id="hideBtn" class="btn btn-icon" title="Ẩn về khay hệ thống">−</button>
+        <button id="closeBtn" class="btn btn-icon" title="Ẩn về khay hệ thống">×</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tabs">
+        <button id="tabChatgpt" class="tab-btn active" data-tab="chatgpt">ChatGPT</button>
+        <button id="tabClaude" class="tab-btn" data-tab="claude">Claude</button>
+      </div>
+      <div class="tool-buttons">
+        <button id="snapBtn" class="btn btn-primary" title="Chụp màn hình và dán thẳng vào khung chat (Ctrl+Shift+Space)">Chụp & Dán</button>
+        <button id="muteBtn" class="btn btn-warn" title="Tắt toàn bộ âm thanh đầu ra">Im lặng</button>
+        <button id="reloadBtn" class="btn btn-icon" title="Tải lại tab hiện tại">↻</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="statusText">Sẵn sàng — Bấm Ctrl+Shift+J để Ẩn/Hiện, Ctrl+Shift+Space để Chụp & Dán.</span>
+    </div>
+
+    <div class="webview-container">
+      <webview
+        id="chatgptWebview"
+        src="https://chatgpt.com"
+        partition="persist:astra-web"
+        allowpopups
+      ></webview>
+      <webview
+        id="claudeWebview"
+        class="hidden"
+        src="https://claude.ai"
+        partition="persist:astra-web"
+        allowpopups
+      ></webview>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Cài đặt Paimon</h3>
+      <div class="setting-row">
+        <label for="opacityRange">Độ đậm cửa sổ (<span id="opacityVal">100%</span>)</label>
+        <input id="opacityRange" type="range" min="40" max="100" value="100" />
+      </div>
+      <div class="setting-row">
+        <label for="chkProtect">Ẩn khỏi chia sẻ màn hình / OBS</label>
+        <input id="chkProtect" type="checkbox" checked />
+      </div>
+      <div class="setting-row">
+        <label for="chkTop">Luôn nổi trên cùng</label>
+        <input id="chkTop" type="checkbox" checked />
+      </div>
+      <div class="modal-footer">
+        <button id="resetBtn" class="btn">Khôi phục mặc định</button>
+        <button id="closeModalBtn" class="btn btn-primary">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

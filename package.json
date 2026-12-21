@@ -1,0 +1,65 @@
+{
+  "name": "paimon",
+  "productName": "Paimon",
+  "version": "1.0.0",
+  "description": "Silent floating AI assistant pop-up (ChatGPT & Claude) for Windows and macOS",
+  "main": "src/main/main.js",
+  "author": "Hikomahiki",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron . --no-sandbox",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.hikomahiki.paimon",
+    "productName": "Paimon",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Paimon",
+      "artifactName": "Paimon-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Paimon-Portable-${version}.exe"
+    },
+    "mac": {
+      "icon": "assets/icon.png",
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["arm64", "x64"]
+        }
+      ],
+      "artifactName": "Paimon-${version}-${arch}.dmg"
+    }
+  }
+}
