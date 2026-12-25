@@ -1,4 +1,5 @@
 const path = require('path');
+const { execFile } = require('child_process');
 const {
   app,
   BrowserWindow,
@@ -191,15 +192,60 @@ function createWindow() {
   });
 }
 
+function runMacNativeCapture() {
+  return new Promise((resolve) => {
+    clipboard.clear();
+    execFile('/usr/sbin/screencapture', ['-x', '-c'], { timeout: 8000 }, (err) => {
+      if (err) {
+        resolve({ ok: false, error: err.message });
+        return;
+      }
+      const img = clipboard.readImage();
+      if (!img || img.isEmpty()) {
+        resolve({
+          ok: false,
+          error: 'Chưa có quyền Ghi màn hình (System Settings → Privacy & Security → Screen Recording → bật Paimon rồi mở lại).'
+        });
+        return;
+      }
+      resolve({ ok: true });
+    });
+  });
+}
+
 async function captureScreenToClipboard() {
   const wasVisible = mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible();
-  const needTempHide = wasVisible && !settings.contentProtection;
+  const needTempHide = wasVisible && (process.platform === 'darwin' || !settings.contentProtection);
+
   if (needTempHide) {
     mainWindow.hide();
-    await new Promise((r) => setTimeout(r, 140));
+    await new Promise((r) => setTimeout(r, 160));
   }
 
   try {
+    if (process.platform === 'darwin') {
+      const macRes = await runMacNativeCapture();
+      if (macRes.ok) {
+        return { ok: true };
+      }
+      try {
+        const primary = screen.getPrimaryDisplay();
+        const scale = primary.scaleFactor || 1;
+        const sources = await desktopCapturer.getSources({
+          types: ['screen'],
+          thumbnailSize: {
+            width: Math.round(primary.size.width * scale),
+            height: Math.round(primary.size.height * scale)
+          }
+        });
+        if (sources.length && sources[0].thumbnail && !sources[0].thumbnail.isEmpty()) {
+          clipboard.writeImage(sources[0].thumbnail);
+          return { ok: true };
+        }
+      } catch {}
+      return macRes;
+    }
+
     const primary = screen.getPrimaryDisplay();
     const scale = primary.scaleFactor || 1;
     const width = Math.round(primary.size.width * scale);
@@ -210,7 +256,7 @@ async function captureScreenToClipboard() {
       thumbnailSize: { width, height }
     });
 
-    if (!sources.length) {
+    if (!sources.length || !sources[0].thumbnail || sources[0].thumbnail.isEmpty()) {
       return { ok: false, error: 'Không chụp được màn hình.' };
     }
 
@@ -220,7 +266,8 @@ async function captureScreenToClipboard() {
     return { ok: false, error: err.message || String(err) };
   } finally {
     if (needTempHide && mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.showInactive();
+      showPaimon(true);
+      await new Promise((r) => setTimeout(r, 120));
     }
   }
 }
@@ -230,6 +277,7 @@ async function triggerSnapFlow() {
   if (res.ok && mainWindow && !mainWindow.isDestroyed()) {
     if (!mainWindow.isVisible()) {
       showPaimon(true);
+      await new Promise((r) => setTimeout(r, 120));
     }
     mainWindow.webContents.send('shortcut:snap');
   }
@@ -245,13 +293,18 @@ function registerShortcuts() {
 }
 
 app.whenReady().then(() => {
-  if (process.platform === 'darwin' && app.dock) {
-    app.dock.hide();
+  if (process.platform === 'darwin') {
+    if (app.dock) app.dock.hide();
+    Menu.setApplicationMenu(
+      Menu.buildFromTemplate([
+        { role: 'appMenu' },
+        { role: 'editMenu' }
+      ])
+    );
   }
 
   settings = loadSettings();
 
-  // Keep persist:astra-web partition so existing ChatGPT/Claude logins stay intact
   const webSession = session.fromPartition('persist:astra-web');
   webSession.setUserAgent(CHROME_UA);
 
