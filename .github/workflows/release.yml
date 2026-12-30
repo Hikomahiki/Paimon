@@ -45,6 +45,8 @@ jobs:
           files: |
             dist/*.exe
             dist/*.dmg
+            dist/*.yml
+            dist/*.blockmap
           generate_release_notes: true
 
       - name: Upload workflow artifacts (manual run)
@@ -55,3 +57,5 @@ jobs:
           path: |
             dist/*.exe
             dist/*.dmg
+            dist/*.yml
+            dist/*.blockmap

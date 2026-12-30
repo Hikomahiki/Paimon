@@ -2,6 +2,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  cursor: default !important;
 }
 
 html, body {
@@ -32,7 +33,7 @@ html, body {
   padding: 0 10px;
   background: #121821;
   border-bottom: 1px solid #243042;
-  -webkit-app-region: drag;
+  user-select: none;
 }
 
 .brand {
@@ -48,38 +49,41 @@ html, body {
   width: 22px;
   height: 22px;
   object-fit: contain;
+  pointer-events: none;
 }
 
 .title-actions {
   display: flex;
   align-items: center;
   gap: 6px;
-  -webkit-app-region: no-drag;
 }
 
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: 6px;
+  padding: 6px 8px;
   background: #0d121a;
   border-bottom: 1px solid #243042;
 }
 
 .tabs {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .tab-btn {
-  padding: 6px 14px;
+  padding: 5px 9px;
   border-radius: 7px;
   border: 1px solid #2b384d;
   background: #141c27;
   color: #cbd5e1;
   font-weight: 600;
-  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
@@ -97,22 +101,28 @@ html, body {
 .tool-buttons {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .btn {
-  padding: 5px 10px;
+  padding: 5px 9px;
   border-radius: 6px;
   border: 1px solid #2d3b50;
   background: #17202e;
   color: #ffffff;
   font-weight: 600;
   font-size: 12px;
-  cursor: pointer;
+  white-space: nowrap;
 }
 
 .btn:hover {
   background: #223044;
+}
+
+.btn:disabled {
+  opacity: 0.6;
 }
 
 .btn-primary {
@@ -146,11 +156,40 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 4px 10px;
   font-size: 11px;
   color: #94a3b8;
   background: #0a0e14;
   border-bottom: 1px solid #1e293b;
+}
+
+.btn-update {
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1px solid #22c55e;
+  background: #15803d;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-update.downloading {
+  border-color: #38bdf8;
+  background: #0c4a6e;
+  color: #e0f2fe;
+}
+
+.update-note {
+  font-size: 12px;
+  color: #93c5fd;
+  background: #0b1220;
+  border: 1px solid #1e3a5f;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
 }
 
 .webview-container {
@@ -172,7 +211,6 @@ webview {
   display: none !important;
 }
 
-/* Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
