@@ -592,23 +592,37 @@ app.whenReady().then(() => {
     app.quit();
   });
 
-  // Custom JS drag bypasses Windows DWM native drag -> completely prevents Windows Snap Layouts / Aero Snap
+  // Custom JS drag bypasses Windows DWM native drag -> prevents Windows Snap Layouts / Aero Snap.
+  // Lock initial width/height via setBounds() to avoid Electron's Windows DPI-scaling size-growth bug on setPosition().
   ipcMain.on('window:drag-start', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     const cursor = screen.getCursorScreenPoint();
-    const [wx, wy] = mainWindow.getPosition();
-    dragOffset = { dx: cursor.x - wx, dy: cursor.y - wy };
+    const b = mainWindow.getBounds();
+    dragOffset = {
+      dx: cursor.x - b.x,
+      dy: cursor.y - b.y,
+      width: b.width,
+      height: b.height
+    };
   });
   ipcMain.on('window:drag-move', () => {
     if (!dragOffset || !mainWindow || mainWindow.isDestroyed()) return;
     const cursor = screen.getCursorScreenPoint();
-    mainWindow.setPosition(Math.round(cursor.x - dragOffset.dx), Math.round(cursor.y - dragOffset.dy));
+    mainWindow.setBounds({
+      x: Math.round(cursor.x - dragOffset.dx),
+      y: Math.round(cursor.y - dragOffset.dy),
+      width: dragOffset.width,
+      height: dragOffset.height
+    });
   });
   ipcMain.on('window:drag-end', () => {
     if (!dragOffset) return;
+    const lockedW = dragOffset.width;
+    const lockedH = dragOffset.height;
     dragOffset = null;
     if (mainWindow && !mainWindow.isDestroyed()) {
-      settings.bounds = mainWindow.getBounds();
+      const b = mainWindow.getBounds();
+      settings.bounds = { x: b.x, y: b.y, width: lockedW, height: lockedH };
       saveSettings(settings);
     }
   });

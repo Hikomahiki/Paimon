@@ -60,8 +60,14 @@ titlebar.addEventListener('mousedown', (e) => {
   isDragging = true;
   window.paimonAPI.startDrag();
 });
-window.addEventListener('mousemove', () => {
-  if (isDragging) window.paimonAPI.moveDrag();
+window.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  if ((e.buttons & 1) === 0) {
+    isDragging = false;
+    window.paimonAPI.endDrag();
+    return;
+  }
+  window.paimonAPI.moveDrag();
 });
 window.addEventListener('mouseup', () => {
   if (!isDragging) return;

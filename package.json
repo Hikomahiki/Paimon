@@ -1,7 +1,7 @@
 {
   "name": "paimon",
   "productName": "Paimon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Silent floating AI assistant pop-up (ChatGPT, Claude, DeepSeek & Google AI) for Windows and macOS",
   "main": "src/main/main.js",
   "author": "Hikomahiki",
